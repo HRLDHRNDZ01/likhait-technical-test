@@ -47,6 +47,8 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
 
     if (!formData.date) {
       newErrors.date = "Date is required";
+    } else if (new Date(formData.date) > new Date(new Date().toDateString())) {
+      newErrors.date = "Date cannot be in the future";
     }
 
     setErrors(newErrors);
