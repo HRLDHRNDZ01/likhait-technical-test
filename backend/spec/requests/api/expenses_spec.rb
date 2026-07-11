@@ -16,12 +16,14 @@ RSpec.describe "Api::Expenses", type: :request do
       expect(json.length).to eq(2)
     end
 
-    it "returns expenses in descending order by created_at" do
+    it "returns expenses in descending order by date and created_at" do
+      older_expense = Expense.create!(description: "Old", amount: 20.00, category: food_category, date: 5.days.ago)
+      newer_expense = Expense.create!(description: "New", amount: 30.00, category: food_category, date: 1.day.ago)
+
       get "/api/expenses"
 
       json = JSON.parse(response.body)
-      expect(json.first["id"]).to eq(expense2.id)
-      expect(json.last["id"]).to eq(expense1.id)
+      expect(json.map { |e| e["id"] }).to eq([expense2.id, expense1.id, newer_expense.id, older_expense.id])
     end
   end
 
